@@ -1,0 +1,97 @@
+cubes:
+  - name: fact_prices
+    sql_table: public.fact_prices
+    public: false
+
+    joins:
+      - name: dim_tickers
+        sql: "{CUBE}.ticker_id = {dim_tickers}.ticker_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: bar_id
+        sql: "CONCAT({CUBE}.ticker_id::text, '-', {CUBE}.fetched_at::text)"
+        type: string
+        primary_key: true
+
+      - name: bar_time
+        sql: fetched_at
+        type: time
+        description: Timestamp of the hourly price bar (UTC). Stored as fetched_at in the database. This is the bar's own time, not when it was ingested.
+
+      - name: open
+        sql: open
+        type: number
+
+      - name: high
+        sql: high
+        type: number
+
+      - name: low
+        sql: low
+        type: number
+
+      - name: close
+        sql: close
+        type: number
+
+      - name: adj_close
+        sql: adj_close
+        type: number
+        description: Adjusted closing price of the bar in USD.
+
+      - name: volume
+        sql: volume
+        type: number
+
+      - name: bar_return
+        sql: daily_return
+        type: number
+        description: Fractional price change versus the previous HOURLY bar (0.01 = +1%). Despite the database column name daily_return, this is per bar, not per day. Rounded to 3 decimals.
+
+    measures:
+      - name: bar_count
+        type: count
+        description: Number of hourly price bars.
+
+      - name: avg_adj_close
+        sql: adj_close
+        type: avg
+
+      - name: max_adj_close
+        sql: adj_close
+        type: max
+
+      - name: min_adj_close
+        sql: adj_close
+        type: min
+
+      - name: total_volume
+        sql: volume
+        type: sum
+        description: Total shares traded across the selected bars.
+
+      - name: avg_volume
+        sql: volume
+        type: avg
+        description: Average shares traded per hourly bar.
+
+      - name: avg_bar_return
+        sql: daily_return
+        type: avg
+        description: Average fractional hourly return (0.001 = +0.1%).
+
+      - name: max_bar_return
+        sql: daily_return
+        type: max
+        description: Largest single-bar gain (fraction).
+
+      - name: min_bar_return
+        sql: daily_return
+        type: min
+        description: Largest single-bar drop (fraction, negative).
+
+      - name: latest_bar_time
+        sql: fetched_at
+        type: max
+        description: Most recent bar timestamp. Useful for checking data freshness.

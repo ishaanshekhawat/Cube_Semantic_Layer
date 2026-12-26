@@ -1,0 +1,48 @@
+cubes:
+  - name: fact_alerts
+    sql_table: public.fact_alerts
+    public: false
+
+    joins:
+      - name: dim_tickers
+        sql: "{CUBE}.ticker_id = {dim_tickers}.ticker_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: alert_key
+        sql: "CONCAT({CUBE}.ticker_id::text, '-', {CUBE}.fetched_at::text, '-', {CUBE}.alert_type)"
+        type: string
+        primary_key: true
+
+      - name: bar_time
+        sql: fetched_at
+        type: time
+        description: Timestamp of the hourly bar that breached the threshold (UTC).
+
+      - name: alert_type
+        sql: alert_type
+        type: string
+        description: "One of: rsi_overbought, rsi_oversold, volume_spike, bb_upper_breach, bb_lower_breach, macd_bullish_cross, macd_bearish_cross."
+
+      - name: metric_value
+        sql: metric_value
+        type: number
+        description: Value of the metric that triggered the alert (RSI, volume z-score or MACD histogram). Null for Bollinger breaches.
+
+      - name: threshold
+        sql: threshold
+        type: number
+
+    measures:
+      - name: alert_count
+        type: count
+        description: Number of alert rows. The alert table is a log with no deduplication, so a stock staying overbought for 5 bars produces 5 rsi_overbought rows.
+
+      - name: tickers_alerted
+        sql: ticker_id
+        type: count_distinct
+        description: Number of distinct tickers with at least one alert.
+
+      - name: latest_alert_time
+        sql: fetched_at
+        type: max

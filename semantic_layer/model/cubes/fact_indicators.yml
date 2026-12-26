@@ -1,0 +1,133 @@
+cubes:
+  - name: fact_indicators
+    sql_table: public.fact_indicators
+    public: false
+
+    joins:
+      - name: dim_tickers
+        sql: "{CUBE}.ticker_id = {dim_tickers}.ticker_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: bar_id
+        sql: "CONCAT({CUBE}.ticker_id::text, '-', {CUBE}.fetched_at::text)"
+        type: string
+        primary_key: true
+
+      - name: bar_time
+        sql: fetched_at
+        type: time
+        description: Timestamp of the hourly bar the indicators were computed for (UTC).
+
+      - name: rsi_14
+        sql: rsi_14
+        type: number
+        description: 14-bar RSI, 0 to 100. Above 70 is overbought, below 30 is oversold.
+
+      - name: sma_20
+        sql: sma_20
+        type: number
+        description: 20-bar simple moving average of adjusted close.
+
+      - name: sma_50
+        sql: sma_50
+        type: number
+        description: 50-bar simple moving average of adjusted close.
+
+      - name: ema_12
+        sql: ema_12
+        type: number
+        description: Approximate 12-bar exponential moving average (window approximation, not a true EMA).
+
+      - name: ema_26
+        sql: ema_26
+        type: number
+        description: Approximate 26-bar exponential moving average (window approximation, not a true EMA).
+
+      - name: macd_value
+        sql: macd_value
+        type: number
+        description: MACD line = EMA-12 minus EMA-26.
+
+      - name: macd_signal
+        sql: macd_signal
+        type: number
+        description: MACD signal line (approximate 9-bar average of the MACD line).
+
+      - name: bb_upper
+        sql: bb_upper
+        type: number
+        description: Upper Bollinger Band (SMA-20 plus 2 standard deviations).
+
+      - name: bb_lower
+        sql: bb_lower
+        type: number
+        description: Lower Bollinger Band (SMA-20 minus 2 standard deviations).
+
+      - name: volume_zscore
+        sql: volume_zscore
+        type: number
+        description: Volume z-score over 20 bars. Above 3 means abnormal volume.
+
+      - name: volatility_20
+        sql: volatility_20
+        type: number
+        description: Rolling 20-bar standard deviation of hourly returns.
+
+    measures:
+      - name: bar_count
+        type: count
+        description: Number of hourly bars with indicators.
+
+      - name: avg_rsi
+        sql: rsi_14
+        type: avg
+        description: Average 14-bar RSI.
+
+      - name: max_rsi
+        sql: rsi_14
+        type: max
+
+      - name: min_rsi
+        sql: rsi_14
+        type: min
+
+      - name: overbought_bars
+        type: count
+        filters:
+          - sql: "{CUBE}.rsi_14 > 70"
+        description: Number of hourly bars with RSI above 70 (overbought). Consecutive bars each count.
+
+      - name: oversold_bars
+        type: count
+        filters:
+          - sql: "{CUBE}.rsi_14 < 30"
+        description: Number of hourly bars with RSI below 30 (oversold). Consecutive bars each count.
+
+      - name: volume_spike_bars
+        type: count
+        filters:
+          - sql: "{CUBE}.volume_zscore > 3"
+        description: Number of hourly bars with volume z-score above 3.
+
+      - name: avg_volume_zscore
+        sql: volume_zscore
+        type: avg
+
+      - name: max_volume_zscore
+        sql: volume_zscore
+        type: max
+
+      - name: avg_volatility
+        sql: volatility_20
+        type: avg
+        description: Average 20-bar rolling volatility of hourly returns.
+
+      - name: avg_macd
+        sql: macd_value
+        type: avg
+
+      - name: latest_bar_time
+        sql: fetched_at
+        type: max
+        description: Most recent bar with indicators. Useful for checking data freshness.

@@ -1,0 +1,13 @@
+{
+  "name": "market-semantic-layer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cube semantic layer over the Stock Market Intelligence Pipeline marts",
+  "scripts": {
+    "start": "cubejs-server"
+  },
+  "dependencies": {
+    "@cubejs-backend/postgres-driver": "^1.6.79",
+    "@cubejs-backend/server": "^1.6.79"
+  }
+}

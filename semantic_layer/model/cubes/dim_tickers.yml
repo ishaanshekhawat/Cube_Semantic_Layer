@@ -1,0 +1,37 @@
+cubes:
+  - name: dim_tickers
+    sql_table: raw.dim_tickers
+    public: false   # agents only see the views, never the raw cubes
+
+    dimensions:
+      - name: ticker_id
+        sql: ticker_id
+        type: number
+        primary_key: true
+
+      - name: symbol
+        sql: symbol
+        type: string
+        description: Stock ticker symbol, e.g. AAPL, MSFT, GOOGL, AMZN, META, NVDA, JPM.
+
+      - name: company_name
+        sql: company_name
+        type: string
+
+      - name: exchange
+        sql: exchange
+        type: string
+
+      - name: sector
+        sql: sector
+        type: string
+        description: Sector of the company (Technology or Finance in this watchlist).
+
+      - name: industry
+        sql: industry
+        type: string
+
+    measures:
+      - name: ticker_count
+        type: count
+        description: Number of tickers on the watchlist.

@@ -1,0 +1,9 @@
+.env
+venv/
+
+dbt_project/profiles.yml
+
+# semantic layer / agent
+semantic_layer/node_modules/
+agent/query_log.jsonl
+__pycache__/

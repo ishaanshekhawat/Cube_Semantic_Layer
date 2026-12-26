@@ -1,0 +1,82 @@
+views:
+  - name: price_bars
+    description: Hourly OHLCV price bars per US stock (AAPL, MSFT, GOOGL, AMZN, META, NVDA, JPM), market hours only. Use for prices, volume and returns.
+    cubes:
+      - join_path: fact_prices
+        includes:
+          - bar_time
+          - open
+          - high
+          - low
+          - close
+          - adj_close
+          - volume
+          - bar_return
+          - bar_count
+          - avg_adj_close
+          - max_adj_close
+          - min_adj_close
+          - total_volume
+          - avg_volume
+          - avg_bar_return
+          - max_bar_return
+          - min_bar_return
+          - latest_bar_time
+      - join_path: fact_prices.dim_tickers
+        includes:
+          - symbol
+          - company_name
+          - sector
+
+  - name: indicator_signals
+    description: Technical indicators (RSI, MACD, Bollinger Bands, SMA, EMA, volume z-score, volatility) per stock per hourly bar. Use for overbought/oversold questions and trend or volatility comparisons.
+    cubes:
+      - join_path: fact_indicators
+        includes:
+          - bar_time
+          - rsi_14
+          - sma_20
+          - sma_50
+          - ema_12
+          - ema_26
+          - macd_value
+          - macd_signal
+          - bb_upper
+          - bb_lower
+          - volume_zscore
+          - volatility_20
+          - bar_count
+          - avg_rsi
+          - max_rsi
+          - min_rsi
+          - overbought_bars
+          - oversold_bars
+          - volume_spike_bars
+          - avg_volume_zscore
+          - max_volume_zscore
+          - avg_volatility
+          - avg_macd
+          - latest_bar_time
+      - join_path: fact_indicators.dim_tickers
+        includes:
+          - symbol
+          - company_name
+          - sector
+
+  - name: signal_alerts
+    description: Log of threshold breaches (RSI, volume spikes, Bollinger breaches, MACD crossovers) per stock. Use for how many or which alerts fired.
+    cubes:
+      - join_path: fact_alerts
+        includes:
+          - bar_time
+          - alert_type
+          - metric_value
+          - threshold
+          - alert_count
+          - tickers_alerted
+          - latest_alert_time
+      - join_path: fact_alerts.dim_tickers
+        includes:
+          - symbol
+          - company_name
+          - sector
